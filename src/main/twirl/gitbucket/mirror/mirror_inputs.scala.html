@@ -30,7 +30,7 @@
          class="form-control"
          style="max-width: 50em"
          id="remote-password"
-         value="@mirror.flatMap(_.remotePassword).orNull"
+         @if(mirror.exists(_.remotePassword.isDefined)){ placeholder="Unchanged as long as the remote URL stays the same" }
          maxlength="2000"
          size="2000">
 </div>

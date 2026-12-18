@@ -157,6 +157,16 @@ class MirrorSpec extends AnyFunSuite with BeforeAndAfterAll {
     run("after the update")
   }
 
+  test("a new remote URL doesn't keep the stored password") {
+    val aliceMirror = newAliceMirror()
+    val otherUrl = aliceRemote.replace("127.0.0.1", "localhost")
+    val update = mirrorBody("alice", "a-private", "a-mirror", otherUrl)
+    assert(api("PUT", s"/api/v3/repos/alice/a-private/mirrors/$aliceMirror", "alice", update).status == 200)
+    val res = api("PUT", s"/api/v3/repos/alice/a-private/mirrors/$aliceMirror/status", "alice")
+    assert(res.status == 200, res.body)
+    assert(!(res.json \ "successful").extract[Boolean], res.body)
+  }
+
   test("a transferred repository keeps its mirrors") {
     createRepository("bob", "b-moved")
     val id = createMirror("bob", "bob", "b-moved", mirrorBody("bob", "b-moved", "m", "https://example.com/x.git"))
