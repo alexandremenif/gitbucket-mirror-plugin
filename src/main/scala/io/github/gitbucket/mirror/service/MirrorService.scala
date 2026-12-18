@@ -22,9 +22,9 @@ trait MirrorService {
 
   type MirrorWithStatus = (Mirror, Option[MirrorStatus])
 
-  def deleteMirror(mirrorId: Int)(implicit session: Session): Boolean =
+  def deleteMirror(owner: String, repositoryName: String, mirrorId: Int)(implicit session: Session): Boolean =
     Mirrors
-      .filter(_.byId(mirrorId))
+      .filter(t => t.byRepository(owner, repositoryName) && t.byId(mirrorId))
       .delete > 0
 
   def deleteMirrorsByRepository(owner: String, repositoryName: String)(implicit session: Session): Int =
@@ -46,9 +46,9 @@ trait MirrorService {
       .joinLeft(MirrorStatuses).on(_.id === _.mirrorId)
       .list
 
-  def getMirror(mirrorId: Int)(implicit session: Session): Option[Mirror] =
+  def getMirror(owner: String, repositoryName: String, mirrorId: Int)(implicit session: Session): Option[Mirror] =
     Mirrors
-      .filter(_.byId(mirrorId))
+      .filter(t => t.byRepository(owner, repositoryName) && t.byId(mirrorId))
       .list
       .headOption
 
@@ -58,9 +58,11 @@ trait MirrorService {
       .list
       .headOption
 
-  def getMirrorWithStatus(mirrorId: Int)(implicit session: Session): Option[MirrorWithStatus] =
+  def getMirrorWithStatus(owner: String, repositoryName: String, mirrorId: Int)(
+    implicit session: Session
+  ): Option[MirrorWithStatus] =
     Mirrors
-      .filter(_.byId(mirrorId))
+      .filter(t => t.byRepository(owner, repositoryName) && t.byId(mirrorId))
       .joinLeft(MirrorStatuses).on(_.id === _.mirrorId)
       .list
       .headOption
@@ -72,7 +74,7 @@ trait MirrorService {
 
   def updateMirror(mirror: Mirror)(implicit session: Session): Option[Mirror] = {
     val updatedRowCount = Mirrors
-      .filter(_.byId(mirror.id))
+      .filter(t => t.byRepository(mirror.username, mirror.repositoryName) && t.byId(mirror.id.getOrElse(-1)))
       .update(mirror)
 
     Option.when(updatedRowCount > 0)(mirror)

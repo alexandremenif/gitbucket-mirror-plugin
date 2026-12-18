@@ -22,10 +22,10 @@ class MirrorApiController extends ControllerBase
 
   private val logger = LoggerFactory.getLogger(classOf[MirrorApiController])
 
-  delete("/api/v3/repos/:owner/:repository/mirrors/:id") (ownerOnly { _ =>
+  delete("/api/v3/repos/:owner/:repository/mirrors/:id") (ownerOnly { repository =>
 
     db.withTransaction { implicit session =>
-      val deleted = params.getAs[Int]("id").exists(deleteMirror(_))
+      val deleted = params.getAs[Int]("id").exists(deleteMirror(repository.owner, repository.name, _))
 
       if (deleted) NoContent() else NotFound()
     }
@@ -37,10 +37,10 @@ class MirrorApiController extends ControllerBase
     }
   })
 
-  get("/api/v3/repos/:owner/:repository/mirrors/:id") (ownerOnly { _ =>
+  get("/api/v3/repos/:owner/:repository/mirrors/:id") (ownerOnly { repository =>
     db.withSession { implicit session =>
       params.getAs[Int]("id")
-        .flatMap(mirrorId => getMirror(mirrorId))
+        .flatMap(mirrorId => getMirror(repository.owner, repository.name, mirrorId))
         .map { mirror => Ok(mirror) }
         .getOrElse(NotFound())
     }
@@ -55,7 +55,7 @@ class MirrorApiController extends ControllerBase
             BadRequest(error)
           },
           body => {
-            val mirror = insertMirror(body)
+            val mirror = insertMirror(body.copy(id = None, username = repository.owner, repositoryName = repository.name))
             val location = s"${context.path}/api/v3/${repository.owner}/${repository.name}/mirrors/${mirror.id.get}"
 
             Created(mirror, Map("location" -> location))
@@ -64,7 +64,7 @@ class MirrorApiController extends ControllerBase
     }
   })
 
-  put("/api/v3/repos/:owner/:repository/mirrors/:id") (ownerOnly { _ =>
+  put("/api/v3/repos/:owner/:repository/mirrors/:id") (ownerOnly { repository =>
     db.withTransaction { implicit session =>
       val result = for {
         mirrorId <- params.getAs[Int]("id").toRight(NotFound())
@@ -75,18 +75,20 @@ class MirrorApiController extends ControllerBase
           },
           Right(_)
         )
-        mirror <- updateMirror(body.copy(id = Some(mirrorId))).toRight(NotFound())
+        mirror <- updateMirror(
+          body.copy(id = Some(mirrorId), username = repository.owner, repositoryName = repository.name)
+        ).toRight(NotFound())
       } yield Ok(mirror)
 
       result.merge
     }
   })
 
-  put("/api/v3/repos/:owner/:repository/mirrors/:id/status") (ownerOnly { _ =>
+  put("/api/v3/repos/:owner/:repository/mirrors/:id/status") (ownerOnly { repository =>
     db.withTransaction { implicit session =>
       val status = for {
         mirrorId <- params.getAs[Int]("id")
-        mirror <- getMirror(mirrorId)
+        mirror <- getMirror(repository.owner, repository.name, mirrorId)
       } yield executeMirrorUpdate(mirror)
 
       status
