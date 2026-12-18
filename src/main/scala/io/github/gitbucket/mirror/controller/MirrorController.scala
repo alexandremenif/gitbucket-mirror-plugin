@@ -34,7 +34,7 @@ class MirrorController extends ControllerBase
     db.withSession { implicit session =>
       val mirrorWithStatusOption = for {
         mirrorId <- params.getAs[Int]("id")
-        mirrorWithStatus <- getMirrorWithStatus(mirrorId)
+        mirrorWithStatus <- getMirrorWithStatus(repository.owner, repository.name, mirrorId)
       } yield mirrorWithStatus
 
       mirrorWithStatusOption
