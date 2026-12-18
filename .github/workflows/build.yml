@@ -28,6 +28,8 @@ jobs:
       with:
         java-version: ${{ matrix.java }}
         distribution: temurin
+    - name: Run tests
+      run: sbt test
     - name: Assembly
       run: sbt assembly
     - name: Upload artifacts
