@@ -85,6 +85,7 @@ ssh-keyscan -t ssh-rsa github.com >> ~/.ssh/known_hosts
 
 Plugin version | GitBucket version
 :--------------|:-----------------
+1.5.x -        | 4.48.x -
 1.4.x -        | 4.37.x -
 1.3.x -        | 4.35.x -
 1.2.x -        | 4.34.x -
@@ -92,6 +93,15 @@ Plugin version | GitBucket version
 1.0.x -        | 4.20.x -
 
 ## Release Notes
+
+### 1.5.0
+
+- Support GitBucket 4.48.x (Java 17 or later).
+- Mirror pages and API calls apply only to mirrors of the repository in the URL.
+- Remote URLs must be http, https, ssh or git URLs with a host.
+- The password field stays empty when editing a mirror. Leaving it empty keeps the stored password, unless the
+  remote URL is changed.
+- Mirrors stay with their repository when it is transferred to another owner.
 
 ### 1.4.1
 
