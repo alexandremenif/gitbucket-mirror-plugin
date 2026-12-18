@@ -14,13 +14,22 @@ import org.eclipse.jgit.api.Git
 import org.eclipse.jgit.lib.Repository
 import org.eclipse.jgit.storage.file.FileRepositoryBuilder
 import org.slf4j.LoggerFactory
-import scala.util.Try
+import scala.util.{Failure, Success, Try}
 
 trait MirrorService {
 
   private val logger = LoggerFactory.getLogger(classOf[MirrorService])
 
   type MirrorWithStatus = (Mirror, Option[MirrorStatus])
+
+  val InvalidRemoteUrlMessage = "The remote URL must be an http, https, ssh or git URL with a host."
+
+  /** Mirrors push only to http, https, ssh and git URLs with a host (no local paths or other schemes). */
+  def isValidRemoteUrl(remoteUrl: String): Boolean =
+    Try(URI.create(remoteUrl)).toOption.exists { uri =>
+      Option(uri.getScheme).exists(scheme => Set("http", "https", "ssh", "git").contains(scheme.toLowerCase)) &&
+      Option(uri.getHost).exists(_.nonEmpty)
+    }
 
   def deleteMirror(owner: String, repositoryName: String, mirrorId: Int)(implicit session: Session): Boolean =
     Mirrors
@@ -113,6 +122,7 @@ trait MirrorService {
     // Execute the push, get the result and convert it to a mirror status.
 
     val result = for {
+      _ <- if (isValidRemoteUrl(mirror.remoteUrl)) Success(()) else Failure(new IllegalArgumentException(InvalidRemoteUrlMessage))
       repository <- repository(mirror.username, mirror.repositoryName)
       remoteUrl <- Try(URI.create(mirror.remoteUrl))
       remoteInfo = RemoteInfo(remoteUrl, mirror.remotePassword)

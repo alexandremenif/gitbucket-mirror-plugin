@@ -54,7 +54,7 @@ class MirrorApiController extends ControllerBase
             logger.error(error.getMessage)
             BadRequest(error)
           },
-          body => {
+          body => if (!isValidRemoteUrl(body.remoteUrl)) BadRequest(Map("message" -> InvalidRemoteUrlMessage)) else {
             val mirror = insertMirror(body.copy(id = None, username = repository.owner, repositoryName = repository.name))
             val location = s"${context.path}/api/v3/${repository.owner}/${repository.name}/mirrors/${mirror.id.get}"
 
@@ -75,6 +75,7 @@ class MirrorApiController extends ControllerBase
           },
           Right(_)
         )
+        _ <- Either.cond(isValidRemoteUrl(body.remoteUrl), (), BadRequest(Map("message" -> InvalidRemoteUrlMessage)))
         mirror <- updateMirror(
           body.copy(id = Some(mirrorId), username = repository.owner, repositoryName = repository.name)
         ).toRight(NotFound())
