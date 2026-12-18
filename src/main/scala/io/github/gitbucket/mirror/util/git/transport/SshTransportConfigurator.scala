@@ -2,8 +2,9 @@ package io.github.gitbucket.mirror.util.git.transport
 
 import com.jcraft.jsch.{JSch, Session}
 import org.eclipse.jgit.api.TransportCommand
-import org.eclipse.jgit.transport.OpenSshConfig.Host
-import org.eclipse.jgit.transport.{JschConfigSessionFactory, SshSessionFactory, SshTransport}
+import org.eclipse.jgit.transport.ssh.jsch.OpenSshConfig.Host
+import org.eclipse.jgit.transport.{SshSessionFactory, SshTransport}
+import org.eclipse.jgit.transport.ssh.jsch.JschConfigSessionFactory
 import org.eclipse.jgit.util.FS
 import scala.util.Try
 
