@@ -99,6 +99,12 @@ trait MirrorService {
       .map(_.repositoryName)
       .update(newRepositoryName)
 
+  def updateMirrorOwner(owner: String, newOwner: String, repositoryName: String)(implicit session: Session): Unit =
+    Mirrors
+      .filter(_.byRepository(owner, repositoryName))
+      .map(_.username)
+      .update(newOwner)
+
   def executeMirrorUpdate(mirror: Mirror)(implicit session: Session): MirrorStatus = {
 
     def onFailure(throwable: Throwable): MirrorStatus = {
