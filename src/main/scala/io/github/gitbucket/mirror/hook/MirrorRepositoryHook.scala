@@ -12,4 +12,7 @@ class MirrorRepositoryHook extends RepositoryHook with MirrorService {
 
   override def renamed(owner: String, repository: String, newRepository: String)(implicit session: Session): Unit =
     updateMirrorRepositoryName(owner, repository, newRepository)
+
+  override def transferred(owner: String, newOwner: String, repository: String)(implicit session: Session): Unit =
+    updateMirrorOwner(owner, newOwner, repository)
 }
